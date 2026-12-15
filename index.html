@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1b1736">
+<title>Tal-Rigets Helte 3D</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="description" content="Tal-Rigets Helte 3D — et dansk 3D-matematikeventyr for 2.–4. klasse med 30 zoner.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="dmgLayer"></div>
+
+<div id="hud" class="hidden">
+  <div id="heroPanel" class="panel">
+    <div class="nm"><b id="hName">Helt</b><span id="hLvl">Lvl 1</span></div>
+    <div class="bar"><div class="hpF" id="hHp"></div><i id="hHpT"></i></div>
+    <div class="bar" style="height:10px"><div class="xpF" id="hXp"></div></div>
+    <div style="font-size:11px;font-weight:800;opacity:.85" id="hGear"></div>
+  </div>
+  <div id="zoneLbl"><span id="zNum">ZONE 1</span><b id="zName">Grønningen</b></div>
+  <div id="invPanel" class="panel"><div>🪙 <span id="gold">0</span> · 🧪 <span id="pots">0</span> · 📜 <span id="scrolls">0</span></div><div class="crys" id="crys"><span></span><span></span><span></span></div></div>
+  <div id="questPanel" class="panel hidden"></div>
+  <div id="hudBtns"><div class="hb" id="bMap">🗺 Kort <kbd class="dk">M</kbd></div><div class="hb" id="bBook">📖 Heltebog <kbd class="dk">H</kbd></div><div class="hb" id="bSet">⚙ <kbd class="dk">P</kbd></div></div>
+  <div id="prompt" class="panel hidden"></div>
+  <div id="camHint" class="panel">🎥 <span id="camHintT">Træk med musen eller brug piletasterne for at se dig omkring · Scroll: zoom · C: kamera bag helten</span></div>
+  <div class="hb" id="camBtn">🎥</div>
+  <div id="vignette"></div><div id="heal"></div>
+  <div id="banner"><div class="big" id="bBig"></div><div class="small" id="bSmall"></div></div>
+  <div id="toast"></div>
+</div>
+
+<div id="battle" class="hidden">
+  <div id="bHero" class="panel"><div class="nm" style="font-weight:900;display:flex;justify-content:space-between"><span id="bhName">Helt</span><span id="bhHpT"></span></div><div class="bar"><div class="hpF" id="bhHp"></div></div><div id="bhStatus" style="font-size:12px;font-weight:800;color:#9fe8ff"></div></div>
+  <div id="bTop" class="panel"><div class="mn" id="mName">Plus-Slim</div><div class="bar" id="mHp"><div class="mhpF" id="mHpF"></div><i id="mHpT"></i></div><div id="shieldPips"></div></div>
+  <div id="problem" class="hidden"><small id="pCat"></small><span id="pQ"></span><div id="timeRing" class="hidden"></div></div>
+  <div id="streak"></div>
+  <div id="actions" class="row">
+    <button class="btn" id="aAtk">⚔️ Angreb<small>Almindelig opgave <kbd class="dk">1</kbd></small></button>
+    <button class="btn red" id="aPow">💥 <span id="powName">Kraftslag</span><small>Svær opgave · dobbelt skade <kbd class="dk">2</kbd></small></button>
+    <button class="btn blue" id="aDef">🛡️ Forsvar<small>Let opgave · helbred + skjold <kbd class="dk">3</kbd></small></button>
+  </div>
+  <div id="answers" class="hidden"></div>
+  <div id="keypad" class="hidden"></div>
+  <div id="review" class="hidden"><div class="t" id="rvT"></div><div id="rvCol"></div><div class="tip" id="rvTip"></div><button class="btn small" id="rvOk">Videre <kbd class="dk">Enter</kbd></button></div>
+  <div id="bItems"><button class="btn tiny green" id="iPot">🧪 Eliksir (<span id="iPotN">0</span>) <kbd class="dk">Q</kbd></button><button class="btn tiny purple" id="iScr">📜 Visdomsrulle (<span id="iScrN">0</span>) <kbd class="dk">R</kbd></button><button class="btn tiny blue" id="iFlee">🏃 Flygt <kbd class="dk">F</kbd></button></div>
+  <div id="bLog"></div>
+</div>
+
+<div id="touch" class="hidden"><div id="joy"><div id="knob"></div></div></div>
+
+<div id="dialog" class="hidden"><div class="who" id="dWho"></div><div class="txt" id="dTxt"></div><div class="row" id="dBtns" style="justify-content:flex-end"></div></div>
+
+<!-- TITLE -->
+<div id="title" class="overlay">
+  <div class="logo">Tal-Rigets Helte<small>★ 3D-eventyret ★</small></div>
+  <div class="sub">Dragen Regne-Rex har splittet Rigets Regnestav i tre Tal-Krystaller. Kun en ægte regnehelt kan samle dem igen!</div>
+  <div class="row" style="margin-top:28px" id="titleBtns"></div>
+  <div class="sub" style="font-size:13px;opacity:.75;margin-top:22px">Gå: WASD · Se dig omkring: træk med musen eller brug piletasterne · Zoom: scroll · Tal med folk og åbn kister: E · Kort: M · Heltebog: H<br>Ingen reklamer, ingen konti — alt gemmes kun i denne browser.</div>
+  <input type="file" id="fileIn" accept=".json,application/json,text/plain" class="hidden">
+</div>
+
+<div id="create" class="overlay dim hidden">
+  <div class="card">
+    <h2>Skab din helt</h2>
+    <h3>Hvad hedder du?</h3>
+    <input type="text" id="cName" maxlength="20" placeholder="Regnehelt">
+    <h3>Vælg din klasse</h3>
+    <div class="choices" id="cClass"></div>
+    <h3>Hvilket klassetrin går du i?</h3>
+    <div class="choices" id="cGrade"></div>
+    <h3>Hvordan vil du svare?</h3>
+    <div class="choices" id="cMode"></div>
+    <div class="set" style="margin-top:12px"><span>⏱ Tidsbonus (+35 % skade hvis du svarer inden for 12 sekunder)</span><input type="checkbox" id="cTime"></div>
+    <div class="row" style="margin-top:14px"><button class="btn small blue" id="cBack">◀ Tilbage</button><button class="btn green" id="cGo">Start eventyret! ▶</button></div>
+  </div>
+</div>
+
+<div id="shop" class="overlay dim hidden"><div class="card"><div class="x" data-close>✕</div><h2>⚒️ Smed Gnist</h2><div class="tabs" id="shopTabs"></div><div class="grid" id="shopBody"></div></div></div>
+<div id="map" class="overlay dim hidden"><div class="card"><div class="x" data-close>✕</div><h2>🗺 Tal-Riget</h2><div class="grid" id="mapBody"></div><p style="margin-top:12px;font-size:13px;opacity:.8;text-align:center">Besejr en zones boss for at åbne den næste zone. Flere zoner kommer senere!</p></div></div>
+<div id="book" class="overlay dim hidden"><div class="card"><div class="x" data-close>✕</div><h2>📖 Heltebogen</h2><div class="tabs" id="bookTabs"></div><div id="bookBody"></div></div></div>
+<div id="settings" class="overlay dim hidden"><div class="card"><div class="x" data-close>✕</div><h2>⚙ Indstillinger</h2>
+  <div class="set"><span>🔊 Lydstyrke</span><input type="range" id="sVol" min="0" max="1" step="0.01"></div>
+  <div class="set"><span>🖱 Kamera-følsomhed</span><input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></div>
+  <div class="set"><span>🖥 Grafik</span><select id="sQual"><option value="auto">Automatisk</option><option value="high">Flot (kræver en god computer)</option><option value="low">Hurtig (til ældre tablets)</option></select></div>
+  <div class="set"><span>🖱 Mus-styring (flyt musen for at se — klik i spillet for at låse musen, Esc for at slippe)</span><input type="checkbox" id="sLock"></div>
+  <div class="set"><span>🎥 Kameraet følger bag helten, når du går</span><input type="checkbox" id="sFollow"></div>
+  <div class="set"><span>🌟 Glød-effekt på magi, lys og krystaller</span><input type="checkbox" id="sBloom"></div>
+  <div class="set"><span>✨ Færre blink og glimt</span><input type="checkbox" id="sRed"></div>
+  <div class="set"><span>✍️ Svar-måde</span><select id="sMode"><option value="choose">Vælg mellem 4 svar</option><option value="type">Skriv svaret selv</option></select></div>
+  <div class="set"><span>⏱ Tidsbonus (12 sek.)</span><input type="checkbox" id="sTime"></div>
+  <div class="set"><span>🎒 Klassetrin</span><select id="sGrade"><option value="2">2. klasse</option><option value="3">3. klasse</option><option value="4">4. klasse</option></select></div>
+  <div class="row" style="margin-top:14px"><button class="btn small blue" id="sTitle">🏠 Til forsiden</button></div>
+</div></div>
+<div id="reward" class="overlay dim hidden"><div class="card" style="text-align:center"><h2 id="rwT">Sejr!</h2><div id="rwBody" style="font-size:18px;font-weight:800;line-height:1.7"></div><div class="row" style="margin-top:14px"><button class="btn green" id="rwOk">Videre <kbd class="dk">Enter</kbd></button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/mathgen.js"></script>
+<script src="js/gamedata.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/data.js"></script>
+<script src="js/models_ext.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/biomes.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/game.js"></script>
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
