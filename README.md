@@ -45,3 +45,10 @@ The game has no build step and no dependencies to install. Three.js r128 loads f
 | `js/game.js` | Controls, camera, NPCs, shop, map, Heltebog, HUD, main loop |
 
 If you change any JS file, bump `CACHE` in `sw.js` (for example to `tal-riget-3d-v2`) so that players get the new version.
+
+## More games in this repo
+
+- **Monsterstormen** (`storm/`): a wave-shooter where every correct answer fires at the monsters. Live at `https://<username>.github.io/3d-talriget/storm/`.
+- **Tårnforsvaret** (`taarn/`): a tower defense where correct answers earn gold for towers. Live at `https://<username>.github.io/3d-talriget/taarn/`.
+
+Both use the same math engine, zones and monsters as the 3D game, and they can pick up the hero from the 3D save. Each folder has its own README.

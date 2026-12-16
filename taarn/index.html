@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1b1736">
+<title>Tal-Rigets Helte: Tårnforsvaret</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="description" content="Tal-Rigets Helte: Tårnforsvaret — byg tårne for guld, du tjener ved at regne. Til 2.–4. klasse.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/spin.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="dmgLayer"></div>
+
+<div id="hud" class="hidden">
+  <div id="topL" class="panel"><b id="zTitle">Zone 1</b><div class="wv" id="waveT">Bølge 1</div><div id="hearts"></div></div>
+  <div id="topR"><div id="stats" class="panel"></div><button class="hbtn" id="bSpeed" title="Hurtig frem (F)">⏩</button><button class="hbtn" id="bPause" title="Pause (P)">⏸</button></div>
+  <div id="charges"></div>
+  <button class="btn green hidden" id="nextWave">Start bølge ▶</button>
+</div>
+
+<div id="quiz" class="hidden">
+  <div class="qcard" id="qCard"></div><div id="qStreak"></div>
+  <div id="answers"></div>
+  <div id="kp" class="hidden"></div>
+  <div id="review" class="hidden"><div class="t" id="rvT"></div><div id="rvCol"></div><div class="tip" id="rvTip"></div><button class="btn tiny blue" id="rvOk">Videre <kbd class="dk">Enter</kbd></button><div id="rvBar"></div></div>
+</div>
+
+<div id="menu3d" class="panel hidden"></div>
+<div id="toast"></div>
+<div id="banner"><div class="big" id="bBig"></div><div class="small" id="bSmall"></div></div>
+
+<div id="title" class="overlay">
+  <div class="logo" id="logoT"></div>
+  <div class="sub" id="introT" style="max-width:640px"></div>
+  <div class="row" style="margin-top:26px" id="titleBtns"></div>
+  <div class="sub" style="font-size:13px;opacity:.75;margin-top:20px" id="helpT"></div>
+</div>
+
+<div id="create" class="overlay dim hidden">
+  <div class="card">
+    <h2>Skab din helt</h2>
+    <h3>Hvad hedder du?</h3>
+    <input type="text" id="cName" maxlength="20" placeholder="Regnehelt">
+    <h3>Vælg din klasse</h3><div class="choices" id="cClass"></div>
+    <h3>Hvilket klassetrin går du i?</h3><div class="choices" id="cGrade"></div>
+    <h3>Hvordan vil du svare?</h3><div class="choices" id="cMode"></div>
+    <div class="row" style="margin-top:14px"><button class="btn small blue" id="cBack">◀ Tilbage</button><button class="btn green" id="cGo">Start! ▶</button></div>
+  </div>
+</div>
+
+<div id="map" class="overlay dim hidden"><div class="card"><div id="mapHead"></div><div class="tabs" id="mapTabs"></div><div id="mapBody"></div></div></div>
+
+<div id="settings" class="overlay dim hidden"><div class="card"><div class="x" data-close>✕</div><h2>⚙ Indstillinger</h2>
+  <div class="set"><span>🔊 Lydstyrke</span><input type="range" id="sVol" min="0" max="1" step="0.01"></div>
+  <div class="set"><span>🖥 Grafik</span><select id="sQual"><option value="auto">Automatisk</option><option value="high">Flot</option><option value="low">Hurtig (til ældre tablets)</option></select></div>
+  <div class="set"><span>✨ Færre blink og glimt</span><input type="checkbox" id="sRed"></div>
+  <div class="set"><span>✍️ Svar-måde</span><select id="sMode"><option value="choose">Vælg mellem 4 svar</option><option value="type">Skriv svaret selv</option></select></div>
+  <div class="set"><span>🎒 Klassetrin</span><select id="sGrade"><option value="2">2. klasse</option><option value="3">3. klasse</option><option value="4">4. klasse</option></select></div>
+  <div class="set"><span>🐢 Monstrenes tempo</span><select id="sTempo"><option value="roligt">Roligt</option><option value="normal">Normalt</option><option value="hurtigt">Hurtigt</option></select></div>
+</div></div>
+
+<div id="pause" class="overlay dim hidden"><div class="card"><h2>⏸ Pause</h2>
+  <button class="btn green" id="pResume">▶ Fortsæt</button><button class="btn blue" id="pSet">⚙ Indstillinger</button><button class="btn purple" id="pRetry">↻ Start zonen forfra</button><button class="btn red" id="pQuit">🗺 Forlad zonen</button>
+</div></div>
+
+<div id="result" class="overlay dim hidden"><div class="card"><h2 id="resT"></h2><div id="resBody"></div><div class="row" style="margin-top:14px" id="resBtns"></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/mathgen.js"></script>
+<script src="js/gamedata.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/data.js"></script>
+<script src="js/models_ext.js"></script>
+<script src="js/models.js"></script>
+<script src="js/common.js"></script>
+<script src="js/taarn.js"></script>
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
