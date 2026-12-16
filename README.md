@@ -9,6 +9,7 @@ A Danish 3D math adventure for 2nd–4th grade (2.–4. klasse). It is a 3D rema
   - Four skins are won through **Dagens Udfordring** on the **Opslagstavlen**, which stands in Grønningen and in every camp: Heltekappe, Guldkrone, Stjerne-glimt and Regnbue-aura. You get them at 3, 7, 14 and 30 days in a row. The challenge is 5 problems a day, and you need at least 3 right. As in the 2D game, a streak shield saves one missed day per week.
   - Eight more skins can be bought for gold in the Heltebog under *👕 Udseende*.
 - **Visible weapons:** each of the 12 weapon tiers has its own look. It goes from wood and iron through rune, dragon, sun, frost, thunder, star, rainbow, time and titan, up to infinity. Each tier is a little bigger than the last, and the top tiers sparkle. When you buy or equip a weapon, your hero holds it up to show it off.
+- **Visible armour:** each of the 12 armour tiers has its own look on the hero, from a leather vest and chain mail through plate, star, desert, ice, crystal, cosmos, northern lights, robot and deep-sea armour, up to the infinity armour with a floating ring. The armour gets shoulder pads, spikes, chest emblems and glow at the higher tiers. In Tal-Rigets Helte the knight's shield changes with it. When you buy or equip armour, your hero shows it off.
 - Saves from the 2D game bring their pets, skins and daily streak with them.
 
 ## Deploying to GitHub Pages

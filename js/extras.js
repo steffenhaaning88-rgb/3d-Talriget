@@ -230,7 +230,57 @@ function updateSkinFx(H, dt) {
   if (H.wTier >= 6 && Math.random() < dt * (H.wTier - 4) * 1.5 * r) { const wpos = new THREE.Vector3(); (H.bow || H.weapon).getWorldPosition(wpos); emit(wpos.x + rand(-0.2, 0.2), wpos.y + rand(0, 0.6), wpos.z + rand(-0.2, 0.2), 0, 0.5, 0, (W_LOOK[H.wTier].g || 0xffffff), 0.5, 0); }
   H.root.traverse(o => { if (o.userData && o.userData.spin) o.rotation.y += dt * 3 * o.userData.spin; });
 }
-function dressHero(H) { ensureExtras(); buildWeapon(H); applySkin(H); }
+
+/* ---------------- armour you can see ---------------- */
+// one look per armour tier s0…s11 (leather, chain mail, plate, star, desert, ice, crystal, cosmos, northern lights, robot, deep sea, infinity)
+const A_LOOK = [
+  { c: 0x8a5a3a, a: 0x5a3a20 }, { c: 0x737a86, a: 0x4a505a, rings: 1 }, { c: 0x9aa4b8, a: 0x5a6274, pads: 1 }, { c: 0x4f7fe0, a: 0xffd166, pads: 1, emblem: 'star' },
+  { c: 0xd09a40, a: 0x1f9888, pads: 1, emblem: 'gem' }, { c: 0x6cc8ee, a: 0x2a78c8, g: 0x9fe8ff, pads: 1, spikes: 0xdff6ff }, { c: 0x9a50f0, a: 0x5a20a8, g: 0xd8a8ff, pads: 1, spikes: 0xd8b8ff, emblem: 'gem' },
+  { c: 0x2a2a6a, a: 0xffd166, g: 0x8a7aff, pads: 1, emblem: 'star', stars: 1 }, { c: 0x3fd8b0, a: 0x1a5a6a, g: 0x7fffd0, pads: 1, aurora: 1, emblem: 'gem' }, { c: 0x667284, a: 0x2a3240, g: 0x4fe8ff, pads: 1, robot: 1 },
+  { c: 0x158a84, a: 0xf0d0c0, g: 0x7fe8e0, shell: 1, emblem: 'pearl' }, { c: 0xb890f0, a: 0xff6be0, g: 0xffb0ff, pads: 1, spikes: 0xffd8ff, emblem: 'star', ring: 1 }
+];
+const armorTier = () => clamp(parseInt(String(G.shieldId || 's0').slice(1), 10) || 0, 0, 11);
+function buildArmor(H) {
+  if (H.armorG) H.armorG.parent && H.armorG.parent.remove(H.armorG);
+  const tier = armorTier(), L = A_LOOK[tier], g = new THREE.Group(); H.body.add(g); H.armorG = g; H.aTier = tier; H.auroraMats = [];
+  const main = L.g ? T(L.c, { emissive: L.g, emissiveIntensity: 0.08 }) : T(L.c), acc = T(L.a);
+  if (L.aurora) H.auroraMats.push(main);
+  const robe = G.heroClass === 'troldmand';
+  // chest piece over the shirt
+  if (tier === 0) { for (const x of [-1, 1]) { const v = part(g, sph, main, x * 0.13, 0.9, 0.07, 0.2, 0.36, 0.25); v.rotation.z = x * 0.15; } part(g, cube, acc, 0, 0.92, 0.29, 0.03, 0.4, 0.02); }
+  else part(g, sph, main, 0, robe ? 0.98 : 0.9, 0.02, 0.385, robe ? 0.34 : 0.4, 0.33);
+  if (L.rings) for (let i = 0; i < 3; i++) part(g, new THREE.TorusGeometry(0.37 - i * 0.03, 0.018, 6, 24), acc, 0, 0.78 + i * 0.13, 0.02, 1, 1, 0.88).rotation.x = Math.PI / 2;
+  // shoulder pads
+  if (L.pads || L.shell) for (const x of [-1, 1]) {
+    const sp = new THREE.Group(); sp.position.set(x * 0.38, 1.15, 0); g.add(sp);
+    if (L.shell) { const c = part(sp, cone, main, 0, 0.04, 0, 0.17, 0.24, 0.17); c.rotation.z = -x * 0.5; part(sp, new THREE.TorusGeometry(0.12, 0.03, 6, 14), acc, 0, -0.02, 0, 1, 1, 1).rotation.x = Math.PI / 2; }
+    else { part(sp, sph, main, 0, 0, 0, 0.17, 0.12, 0.17); part(sp, new THREE.TorusGeometry(0.16, 0.025, 6, 16), acc, 0, -0.03, 0, 1, 1, 1).rotation.x = Math.PI / 2; }
+    if (L.spikes) for (let k = 0; k < 3; k++) { const c = part(sp, cone, T(L.spikes, { emissive: L.g || L.spikes, emissiveIntensity: 0.3 }), (k - 1) * 0.08 * x, 0.12 + (k === 1 ? 0.04 : 0), 0, 0.04, 0.18 + (k === 1 ? 0.06 : 0), 0.04); c.rotation.z = -x * (0.25 + (k - 1) * 0.2); }
+    if (L.robot) part(sp, sph, new THREE.MeshBasicMaterial({ color: hdr(0x4fe8ff, 1.6) }), 0, 0.05, 0.12, 0.04, 0.04, 0.04, false).userData.blink = 1;
+  }
+  // emblem on the chest
+  const ez = 0.35, ey = robe ? 1.0 : 0.95;
+  if (L.emblem === 'star') { const st = part(g, new THREE.OctahedronGeometry(0.07), new THREE.MeshBasicMaterial({ color: hdr(L.a, 1.6) }), 0, ey, ez, 1, 1, 0.4, false); st.rotation.z = Math.PI / 4; }
+  else if (L.emblem === 'gem') part(g, new THREE.OctahedronGeometry(0.07), new THREE.MeshBasicMaterial({ color: hdr(L.g || L.a, 1.8) }), 0, ey, ez, 0.8, 1.1, 0.5, false);
+  else if (L.emblem === 'pearl') part(g, sph, T(0xfff6f0, { emissive: 0xffe8f0, emissiveIntensity: 0.4 }), 0, ey, ez, 0.07, 0.07, 0.05, false);
+  if (L.robot) { for (const x of [-0.1, 0, 0.1]) part(g, cube, new THREE.MeshBasicMaterial({ color: hdr(0x4fe8ff, 1.6) }), x, ey, ez, 0.05, 0.03, 0.02, false).userData.blink = 1; part(g, cube, acc, 0, ey - 0.12, ez - 0.01, 0.26, 0.04, 0.02); }
+  if (L.g && tier >= 5) glowSprite(L.g, 0.7, 0.35, g).position.set(0, ey, ez + 0.05);
+  if (L.ring) { const r = part(g, new THREE.TorusGeometry(0.55, 0.02, 6, 30), new THREE.MeshBasicMaterial({ color: hdr(L.g, 1.5) }), 0, 0.9, 0, 1, 1, 1, false); r.rotation.x = Math.PI / 2; r.userData.ringSpin = 1; }
+  if (L.stars) for (let k = 0; k < 5; k++) part(g, new THREE.OctahedronGeometry(0.025), new THREE.MeshBasicMaterial({ color: 0xffffff }), rand(-0.25, 0.25), rand(0.75, 1.1), 0.3 + rand(0, 0.04), 1, 1, 1, false).userData.blink = 2;
+  // the knight's shield in Tal-Riget follows the armour too
+  if (H.shieldG) { clearGroup(H.shieldG); const sc = 1 + tier * 0.03;
+    part(H.shieldG, cyl, tier ? main : T(0x2a5fb0), 0, 0, 0, 0.3 * sc, 0.06, 0.34 * sc).rotation.x = Math.PI / 2;
+    part(H.shieldG, cyl, tier ? acc : T(0xffd166), 0, 0, 0.04, 0.11 * sc, 0.04, 0.11 * sc).rotation.x = Math.PI / 2;
+    if (tier >= 3) part(H.shieldG, new THREE.TorusGeometry(0.3 * sc, 0.025, 6, 24), acc, 0, 0, 0.03, 1, 1.13, 1);
+    if (L.g) glowSprite(L.g, 0.6, 0.3, H.shieldG).position.set(0, 0, 0.08); outline(H.shieldG); }
+  outline(g, 1.04); g.traverse(o => { if (o.isMesh && o.material !== outlineMat) o.castShadow = true; });
+}
+function updateArmorFx(H, dt) {
+  if (!H.armorG) return;
+  if (H.auroraMats && H.auroraMats.length) H.auroraMats.forEach(m => m.emissive.setHSL((HERO.t * 0.15) % 1, 0.8, 0.45));
+  H.armorG.traverse(o => { if (o.userData.blink === 1) o.visible = (HERO.t * 2 + o.position.x * 9) % 1 < 0.7; else if (o.userData.blink === 2) o.visible = (HERO.t * 1.3 + o.position.x * 17) % 1 < 0.5; if (o.userData.ringSpin) { o.rotation.z += dt * 1.5; o.position.y = 0.9 + Math.sin(HERO.t * 2) * 0.1; } });
+}
+function dressHero(H) { ensureExtras(); buildWeapon(H); buildArmor(H); applySkin(H); }
 
 /* hook into the hero */
 const _makeHero = makeHero;
@@ -246,8 +296,17 @@ animateHero = function (dt) {
     if (Math.random() < 0.6) { const wpos = new THREE.Vector3(); (H.bow && G.heroClass === 'bueskytte' ? H.handL : H.weapon).getWorldPosition(wpos); emit(wpos.x + rand(-0.3, 0.3), wpos.y + rand(0, 0.8), wpos.z + rand(-0.3, 0.3), rand(-0.5, 0.5), 1.2, rand(-0.5, 0.5), pick([0xffd166, 0xffffff, W_LOOK[H.wTier || 0].g || 0xffe27a]), 0.8, 0); }
     if (showT <= 0) { H.handR.rotation.z = 0; H.handL.rotation.x = 0; }
   }
-  updateSkinFx(H, dt); updatePet(dt);
+  if (armorShowT > 0) { armorShowT -= dt; const k = Math.min(1, (1.9 - armorShowT) * 4); H.arms.forEach((ar, i) => ar.rotation.z = (i ? -1 : 1) * 1.2 * k); H.body.position.y = Math.abs(Math.sin(armorShowT * 8)) * 0.12;
+    if (Math.random() < 0.6) emit(HERO.pos.x + rand(-0.5, 0.5), HERO.pos.y + rand(0.6, 1.4), HERO.pos.z + rand(-0.5, 0.5), rand(-0.6, 0.6), 1, rand(-0.6, 0.6), pick([0xffd166, 0xffffff, A_LOOK[H.aTier || 0].g || 0x9fe8ff]), 0.8, 0);
+    if (armorShowT <= 0) H.arms.forEach(ar => ar.rotation.z = 0); }
+  updateSkinFx(H, dt); updateArmorFx(H, dt); updatePet(dt);
 };
+let armorShowT = 0;
+function showArmor(name) {
+  closeAll(); dressHero(HERO.M); armorShowT = 1.9; HERO.yaw = CAM.yaw; Snd.shield(); Snd.levelUp(); flashScreen(0.25);
+  burst(HERO.pos.x, HERO.pos.y + 1.2, HERO.pos.z, 50, [0xffd166, 0xffffff, A_LOOK[armorTier()].g || 0x9fe8ff], 5); fxRing(HERO.pos.x, HERO.pos.y, HERO.pos.z, 2.5, A_LOOK[armorTier()].g || 0xffd166, 0.6);
+  banner('Ny rustning!', name, 2.2);
+}
 // weapon showcase after buying or equipping a weapon
 function showWeapon(name) {
   closeAll(); dressHero(HERO.M); showT = 1.9; HERO.yaw = CAM.yaw; Snd.levelUp(); flashScreen(0.25);

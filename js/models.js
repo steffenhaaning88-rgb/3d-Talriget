@@ -42,7 +42,7 @@ function heroModel(cls) {
     part(H.head, new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), T(0xc8d0e0), 0, 0.06, 0, 0.47, 0.46, 0.46);
     part(H.head, cone, T(0xe63950), 0, 0.55, -0.1, 0.07, 0.35, 0.07).rotation.x = -0.6;
     part(wp, cube, T(0xeef4ff, { emissive: 0x334466 }), 0, 0, 0.52, 0.07, 0.035, 0.85); part(wp, cube, T(0xffd166), 0, 0, 0.07, 0.32, 0.07, 0.07); part(wp, cyl, T(0x6b3e22), 0, 0, -0.07, 0.035, 0.2, 0.035).rotation.x = Math.PI / 2;
-    const sh = new THREE.Group(); sh.position.set(-0.1, -0.35, 0.12); H.handL.add(sh); part(sh, cyl, T(0x2a5fb0), 0, 0, 0, 0.3, 0.06, 0.34).rotation.x = Math.PI / 2; part(sh, cyl, T(0xffd166), 0, 0, 0.04, 0.11, 0.04, 0.11).rotation.x = Math.PI / 2;
+    const sh = new THREE.Group(); sh.position.set(-0.1, -0.35, 0.12); H.handL.add(sh); H.shieldG = sh; part(sh, cyl, T(0x2a5fb0), 0, 0, 0, 0.3, 0.06, 0.34).rotation.x = Math.PI / 2; part(sh, cyl, T(0xffd166), 0, 0, 0.04, 0.11, 0.04, 0.11).rotation.x = Math.PI / 2;
     const cape = new THREE.Group(); cape.position.set(0, 1.18, -0.26); H.body.add(cape); const cm = part(cape, new THREE.PlaneGeometry(0.62, 0.8), T(0xc8203c, { side: THREE.DoubleSide }), 0, -0.4, 0); H.cape = cape;
   } else if (cls === 'troldmand') {
     const hat = part(H.head, cone, T(0x5a2aa8), 0, 0.6, -0.05, 0.42, 0.85, 0.42); hat.rotation.x = -0.18; part(H.head, cyl, T(0x5a2aa8), 0, 0.26, 0, 0.56, 0.05, 0.56);

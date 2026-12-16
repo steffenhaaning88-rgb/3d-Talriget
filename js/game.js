@@ -228,10 +228,10 @@ $('shopTabs').addEventListener('click', e => { const t = e.target.closest('.tab'
 $('shopBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.ench) { startEnchant(b.dataset.ench); return; }
-  if (b.dataset.eq) { const [k, id] = b.dataset.eq.split(':'); if (k === 'w') { G.weaponId = id; saveGame(); showWeapon((WEAPONS[G.heroClass].find(w => w[0] === id) || [])[1] || ''); return; } else { G.shieldId = id; } heroHp(); Snd.shield(); toast(`Smed Gnist: "${G.name} er nu udstyret og klar til kamp!"`); }
+  if (b.dataset.eq) { const [k, id] = b.dataset.eq.split(':'); if (k === 'w') { G.weaponId = id; saveGame(); showWeapon((WEAPONS[G.heroClass].find(w => w[0] === id) || [])[1] || ''); return; } else { G.shieldId = id; heroHp(); saveGame(); showArmor((SHIELDS.find(x => x[0] === id) || [])[1] || ''); return; } heroHp(); Snd.shield(); toast(`Smed Gnist: "${G.name} er nu udstyret og klar til kamp!"`); }
   if (b.dataset.buy) { const [k, id, p] = b.dataset.buy.split(':'), price = +p; if (G.gold < price) return; G.gold -= price; Snd.coin();
     if (k === 'w') { G.ownedWeapons.push(id); G.weaponId = id; saveGame(); showWeapon((WEAPONS[G.heroClass].find(w => w[0] === id) || [])[1] || ''); return; }
-    else if (k === 's') { G.ownedShields.push(id); G.shieldId = id; G.hp = heroStats().maxHp; toast(`Smed Gnist: "${G.name} er nu udstyret og klar til kamp!"`); }
+    else if (k === 's') { G.ownedShields.push(id); G.shieldId = id; G.hp = heroStats().maxHp; saveGame(); showArmor((SHIELDS.find(x => x[0] === id) || [])[1] || ''); return; }
     else if (k === 'p') G.potions++; else if (k === 'r') G.scrolls++; }
   saveGame(); renderShop();
 });
