@@ -44,7 +44,7 @@ function startQuiz(o) {
   setBattleUI(true); show('bTop', false); show('bItems', false); show('bHero', false); show('actions', false);
   logB(o.intro || ''); nextQuizQuestion();
 }
-function nextQuizQuestion() { newProblem(o => o, BT.difficulty || 'medium', BT.focus || null); }
+function nextQuizQuestion() { newProblem(o => o, BT.diffs ? BT.diffs[Math.min(BT.asked, BT.diffs.length - 1)] : BT.difficulty || 'medium', BT.focus || null); }
 function enterChoose() {
   BT.phase = 'choose'; show('actions', true); show('answers', false); show('keypad', false); show('review', false); show('problem', false);
   clearOrbs(); updateBattleUI();
@@ -57,7 +57,7 @@ function chooseAction(a) {
 function newProblem(_, diff, focus) {
   const q = fa(G.grade, diff, { mathStats: G.mathStats, adaptive: true, focus, ghost: BT.ghost || null });
   BT.q = q; BT.input = ''; BT.qStart = GT; BT.phase = 'answer'; BT.removed = new Set(); BT.hinted = false;
-  $('pCat').textContent = BT.mode === 'quiz' ? (BT.title || q.category) + (BT.n ? ` · ${BT.correct + 1}/${BT.n}` : '') : q.category;
+  $('pCat').textContent = BT.mode === 'quiz' ? (BT.title || q.category) + (BT.total ? ` · opgave ${BT.asked + 1}/${BT.total}` : BT.n ? ` · ${BT.correct + 1}/${BT.n}` : '') : q.category;
   $('pQ').textContent = q.question;
   show('problem', true); show('actions', false); show('review', false);
   if (G.answerMode === 'type') { show('answers', false); show('keypad', true); renderKeypad(); clearOrbs(); }
@@ -106,6 +106,11 @@ function submitAnswer(given, orbI) {
   battleCorrect();
 }
 function quizResult(ok, given) {
+  if (BT.total) {
+    BT.asked++; if (ok) { BT.correct++; Snd.correct(); floatText(HERO.pos.x, HERO.pos.y + 2.4, HERO.pos.z, 'Rigtigt!', '#7dffb0'); }
+    const fin = () => { if (!BT) return; if (BT.asked >= BT.total) { const cb = BT.onDone, c = BT.correct; endBattleUI(); cb && cb(c); } else nextQuizQuestion(); };
+    if (ok) after(0.5, fin); else { Snd.wrong(); showReview(given); BT.afterReview = fin; } return;
+  }
   if (ok) { BT.correct++; Snd.correct(); floatText(HERO.pos.x, HERO.pos.y + 2.4, HERO.pos.z, 'Rigtigt!', '#7dffb0');
     if (BT.correct >= (BT.n || 1)) { const cb = BT.onDone; endBattleUI(); cb && cb(true); return; }
     after(0.5, () => BT && nextQuizQuestion()); return; }
@@ -163,6 +168,7 @@ function monsterAttack(mult, done) {
   if (!BT) return;
   const st = heroStats(), m = BT.m;
   let dmg = Math.max(2, Math.round(BT.mon.atk * (BT.phase2 ? 1.2 : 1) * mult * rand(0.9, 1.1) - st.def * 0.72));
+  dmg = Math.max(1, Math.round(dmg * (1 - (st.petDef || 0))));
   const halved = BT.shieldActive; if (halved) { dmg = Math.max(1, Math.round(dmg / 2)); BT.shieldActive = false; }
   m.lunge = 0.01; Snd.whoosh();
   after(0.22, () => {
@@ -255,6 +261,7 @@ function victory() {
   const m = BT.m, mon = BT.mon, wasBoss = mon.boss, wasGhost = !!m.ghost;
   Snd.victory(); burst(m.pos.x, m.pos.y + 1.5, m.pos.z, 70); fxBall(m.pos.x, m.pos.y + 1.5, m.pos.z, 2.5, 0xffd166, 0.4);
   m.alive = false; world.remove(m.M.root); if (m.shadow) world.remove(m.shadow); monsters.splice(monsters.indexOf(m), 1);
+  { const pb = petBonus(); mon.xp = Math.round(mon.xp * (1 + pb.xp)); mon.gold = Math.round(mon.gold * (1 + pb.gold)); }
   G.xp += mon.xp; G.gold += mon.gold; G.monstersDefeated++;
   const lines = [`⭐ +${mon.xp} XP`, `🪙 +${mon.gold} guld`];
   if (!wasBoss && Math.random() < 0.12) { G.potions++; lines.push('🧪 +1 Helbredelseseliksir'); }
@@ -268,7 +275,7 @@ function victory() {
   const zq = zqState(ZONE.id); if (zq.status === 'active') { const ch = zoneQuest(ZONE).chapters[zq.ch]; if (ch.kind === 'kills' && !wasGhost && !wasBoss) { zq.kills++; if (zq.kills >= ch.target) lines.push(`📋 ${ch.title} er klar — gå tilbage til ${zoneQuest(ZONE).name}!`); } if (ch.kind === 'boss' && wasBoss) { zq.boss = 1; lines.push(`📋 ${ch.title} er klar — gå tilbage til ${zoneQuest(ZONE).name}!`); } }
   let title = wasGhost ? 'Spøgelse fanget!' : 'Sejr!', after2 = null;
   if (wasBoss) {
-    title = `${mon.name} er besejret!`; if (!G.defeatedBosses.includes('boss_' + ZONE.id)) G.defeatedBosses.push('boss_' + ZONE.id);
+    title = `${mon.name} er besejret!`; if (!G.defeatedBosses.includes('boss_' + ZONE.id)) G.defeatedBosses.push('boss_' + ZONE.id); winPet(lines);
     const zi = ZONES.indexOf(ZONE), nx = ZONES[zi + 1]; if (nx && !G.unlockedZones.includes(nx.id)) G.unlockedZones.push(nx.id);
     G.potions += 2; G.scrolls += 2; lines.push('🧪 +2 eliksirer · 📜 +2 Visdomsruller');
     if (ZONE.classic) {

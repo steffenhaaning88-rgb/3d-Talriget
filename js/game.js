@@ -116,7 +116,7 @@ let nearThing = null;
 function findNear() {
   nearThing = null; if (BT) return;
   let best = 2.8;
-  for (const n of npcs) { const d = Math.hypot(n.x - HERO.pos.x, n.z - HERO.pos.z); if (d < best) { best = d; nearThing = { type: 'npc', n, label: `💬 Tal med ${n.name}` }; } }
+  for (const n of npcs) { const d = Math.hypot(n.x - HERO.pos.x, n.z - HERO.pos.z); if (d < best) { best = d; nearThing = { type: 'npc', n, label: n.kind === 'tavle' ? '📋 Læs Opslagstavlen' : `💬 Tal med ${n.name}` }; } }
   for (const h of healSpots) { const d = Math.hypot(h.x - HERO.pos.x, h.z - HERO.pos.z); if (d < Math.min(best, 2.6)) { best = d; nearThing = { type: 'heal', h, label: '🔥 Hvil ved bålet' }; } }
   for (const c of chests) { if (c.opened) continue; const d = Math.hypot(c.x - HERO.pos.x, c.z - HERO.pos.z); if (d < Math.min(best, 2.3)) { best = d; nearThing = { type: 'chest', c, label: '🎁 Åbn skattekisten' }; } }
   for (const p of portals) { const d = Math.hypot(p.x - HERO.pos.x, p.z - HERO.pos.z), ok = G.unlockedZones.includes(p.target); if (d < 1.5 && ok) { travelTo(p.target); return; } if (d < 3.5) { nearThing = ok ? { type: 'portal', p, label: `🌀 Rejs til ${zoneById(p.target).name}` } : { type: 'locked', p, label: `🔒 ${zoneById(p.target).name} er stadig låst! Besejr bossen først.` }; } }
@@ -228,9 +228,9 @@ $('shopTabs').addEventListener('click', e => { const t = e.target.closest('.tab'
 $('shopBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.ench) { startEnchant(b.dataset.ench); return; }
-  if (b.dataset.eq) { const [k, id] = b.dataset.eq.split(':'); if (k === 'w') G.weaponId = id; else { G.shieldId = id; } heroHp(); Snd.shield(); toast(`Smed Gnist: "${G.name} er nu udstyret og klar til kamp!"`); }
+  if (b.dataset.eq) { const [k, id] = b.dataset.eq.split(':'); if (k === 'w') { G.weaponId = id; saveGame(); showWeapon((WEAPONS[G.heroClass].find(w => w[0] === id) || [])[1] || ''); return; } else { G.shieldId = id; } heroHp(); Snd.shield(); toast(`Smed Gnist: "${G.name} er nu udstyret og klar til kamp!"`); }
   if (b.dataset.buy) { const [k, id, p] = b.dataset.buy.split(':'), price = +p; if (G.gold < price) return; G.gold -= price; Snd.coin();
-    if (k === 'w') { G.ownedWeapons.push(id); G.weaponId = id; toast(`Smed Gnist: "${G.name} er nu udstyret og klar til kamp!"`); }
+    if (k === 'w') { G.ownedWeapons.push(id); G.weaponId = id; saveGame(); showWeapon((WEAPONS[G.heroClass].find(w => w[0] === id) || [])[1] || ''); return; }
     else if (k === 's') { G.ownedShields.push(id); G.shieldId = id; G.hp = heroStats().maxHp; toast(`Smed Gnist: "${G.name} er nu udstyret og klar til kamp!"`); }
     else if (k === 'p') G.potions++; else if (k === 'r') G.scrolls++; }
   saveGame(); renderShop();
@@ -250,7 +250,7 @@ let bookTab = 'helt';
 function openBook() { closeAll(); renderBook(); show('book', true); }
 function pctCol(p) { return p == null ? '#555' : p >= 85 ? '#36c07f' : p >= 65 ? '#ffb02e' : '#ff4d6d'; }
 function renderBook() {
-  $('bookTabs').innerHTML = [['helt', '🦸 Helt'], ['regn', '🧮 Regning'], ['uge', '📅 Ugerapport'], ['gem', '💾 Gem']].map(([k, l]) => `<div class="tab ${bookTab === k ? 'on' : ''}" data-t="${k}">${l}</div>`).join('');
+  $('bookTabs').innerHTML = [['helt', '🦸 Helt'], ['regn', '🧮 Regning'], ['pets', '🐾 Kæledyr'], ['skin', '👕 Udseende'], ['uge', '📅 Ugerapport'], ['gem', '💾 Gem']].map(([k, l]) => `<div class="tab ${bookTab === k ? 'on' : ''}" data-t="${k}">${l}</div>`).join('');
   const st = heroStats(); let h = '';
   if (bookTab === 'helt') {
     const pct = G.totalAnswers ? Math.round(G.correctAnswers / G.totalAnswers * 100) : 0;
@@ -265,6 +265,8 @@ function renderBook() {
     const tabs = Array.from({ length: 10 }, (_, i) => { const c = G.mathStats.tables[i + 1] || { correct: 0, wrong: 0 }, t = c.correct + c.wrong, p = t ? Math.round(c.correct / t * 100) : null; return `<div style="background:${pctCol(p)}">${i + 1}-tabellen<br>${p == null ? '—' : p + ' %'}</div>`; }).join('');
     const errs = (G.mathStats.recentErrors || []).map(e => `<div>❌ ${esc(e.q)} — du svarede <b>${esc(e.given)}</b>, rigtigt: <b style="color:#7dffb0">${esc(e.correct)}</b> <small style="opacity:.7">(${esc(e.cat)})</small></div>`).join('') || '<div>Ingen fejl endnu — flot!</div>';
     h = `<h3>Regnearter</h3><div class="bars">${cats}</div><h3>Gangetabeller</h3><div class="tables">${tabs}</div><h3>Seneste fejl (øv dem igen!)</h3><div class="errs">${errs}</div>`;
+  } else if (bookTab === 'pets') { h = petsHTML();
+  } else if (bookTab === 'skin') { h = skinsHTML();
   } else if (bookTab === 'uge') {
     const r = weekReport(), max = Math.max(1, ...r.days.map(d => d.c + d.w));
     h = `<h3>Seneste 7 dage</h3><div class="days">${r.days.map(d => `<div style="height:${(d.c + d.w) / max * 100}%" title="${d.c} rigtige, ${d.w} forkerte"><i>${d.label}</i></div>`).join('')}</div><pre class="report" id="repTxt">${esc(weekReportText(r))}</pre><div class="row"><button class="btn small" id="repCopy">📋 Kopiér rapport</button></div><p style="font-size:13px;opacity:.8;margin-top:8px;text-align:center">Til forældre og lærere: rapporten bruger samme tal som det oprindelige Tal-Rigets Helte.</p>`;

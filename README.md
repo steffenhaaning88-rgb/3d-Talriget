@@ -2,6 +2,15 @@
 
 A Danish 3D math adventure for 2nd–4th grade (2.–4. klasse). It is a 3D remake of the 2D game *Tal-Rigets Helte*, and it uses the same math engine, the same monster stats and the same save format.
 
+## Pets, skins and weapons (from the 2D game)
+
+- **Kæledyr:** beat a zone's boss to win its pet. There are 30, one per zone. Your chosen pet follows you around the world. It gets +1 bond for every correct answer, and at higher bond levels (up to level 5) it gives a bonus to damage, defence, gold or XP. You choose your pet in the Heltebog under *🐾 Kæledyr*.
+- **Udseende (skins):**
+  - Four skins are won through **Dagens Udfordring** on the **Opslagstavlen**, which stands in Grønningen and in every camp: Heltekappe, Guldkrone, Stjerne-glimt and Regnbue-aura. You get them at 3, 7, 14 and 30 days in a row. The challenge is 5 problems a day, and you need at least 3 right. As in the 2D game, a streak shield saves one missed day per week.
+  - Eight more skins can be bought for gold in the Heltebog under *👕 Udseende*.
+- **Visible weapons:** each of the 12 weapon tiers has its own look. It goes from wood and iron through rune, dragon, sun, frost, thunder, star, rainbow, time and titan, up to infinity. Each tier is a little bigger than the last, and the top tiers sparkle. When you buy or equip a weapon, your hero holds it up to show it off.
+- Saves from the 2D game bring their pets, skins and daily streak with them.
+
 ## Deploying to GitHub Pages
 
 1. Put the contents of this folder at the root of a GitHub repository (`index.html` must be at the top level).

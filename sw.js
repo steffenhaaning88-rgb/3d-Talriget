@@ -1,7 +1,7 @@
 // Service worker: spillet virker også uden net, når det har været åbnet én gang.
 // Henter altid den nyeste version, når der er net (network-first).
-const CACHE = 'tal-riget-3d-v1';
-const FILES = ['mathgen', 'gamedata', 'core', 'gfx', 'data', 'models_ext', 'models', 'world', 'biomes', 'battle', 'game'];
+const CACHE = 'tal-riget-3d-v2';
+const FILES = ['mathgen', 'gamedata', 'core', 'gfx', 'data', 'models_ext', 'models', 'world', 'biomes', 'battle', 'game', 'petdata', 'extras'];
 const SHELL = ['./', './index.html', './css/style.css', './manifest.webmanifest', './icons/icon-192.png', ...FILES.map(f => `./js/${f}.js`)];
 const CDN = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

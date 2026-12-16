@@ -52,8 +52,9 @@ function heroModel(cls) {
   } else {
     const hood = part(H.head, new THREE.SphereGeometry(1, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), T(0x1f6a3a), 0, 0.05, -0.05, 0.48, 0.5, 0.48); hood.rotation.x = -0.35;
     part(H.head, cone, T(0xff3b6b), 0.25, 0.42, -0.2, 0.04, 0.3, 0.04).rotation.z = -0.8;
-    const bow = part(H.handL, new THREE.TorusGeometry(0.5, 0.035, 6, 18, Math.PI), T(0x9a6a2a), 0, -0.42, 0.15); bow.rotation.set(0, Math.PI / 2, Math.PI / 2);
-    part(H.handL, cyl, B(0xeeeeee), 0, -0.42, 0.15, 0.006, 1.0, 0.006, false);
+    const bw = new THREE.Group(); H.handL.add(bw); H.bow = bw;
+    const bow = part(bw, new THREE.TorusGeometry(0.5, 0.035, 6, 18, Math.PI), T(0x9a6a2a), 0, -0.42, 0.15); bow.rotation.set(0, Math.PI / 2, Math.PI / 2);
+    part(bw, cyl, B(0xeeeeee), 0, -0.42, 0.15, 0.006, 1.0, 0.006, false);
     const q = part(H.body, cyl, T(0x8a4a2a), 0.12, 1.0, -0.3, 0.12, 0.55, 0.12); q.rotation.x = 0.3; for (let i = 0; i < 3; i++) part(H.body, cone, T(0xff3b6b), 0.08 + i * 0.04, 1.32, -0.4, 0.04, 0.1, 0.04, false);
   }
   outline(H.root); H.root.traverse(o => { if (o.isMesh && o.material !== outlineMat) o.castShadow = true; });
